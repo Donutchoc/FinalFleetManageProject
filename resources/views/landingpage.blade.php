@@ -833,11 +833,11 @@
             </a>
             
             <nav class="nav-links">
-                <a href="#">Features</a>
-                <a href="#">Technology</a>
-                <a href="#">Solutions</a>
-                <a href="#">Resources</a>
-                <a href="#">Pricing</a>
+                <a href="#features">Features</a>
+                <a href="#technology">Technology</a>
+                <a href="#solutions">Solutions</a>
+                <a href="#resources">Resources</a>
+                <a href="#pricing">Pricing</a>
             </nav>
             
             <div>
@@ -855,8 +855,7 @@
                     <h1>Transform Your Fleet Operations</h1>
                     <p>Advanced fleet management solution with real-time tracking, maintenance scheduling, and comprehensive analytics.</p>
                     <div class="hero-btns">
-                        <a href="#" class="btn btn-primary">Get Started</a>
-                        <a href="#" class="btn btn-secondary">View Demo</a>
+                        <a href="/register" class="btn btn-primary" style="padding: 16px 50px; font-size: 1.2rem; animation: pulse 2s infinite; box-shadow: 0 4px 15px rgba(100, 255, 218, 0.3);">Start Your Free Trial</a>
                     </div>
                 </div>
                 
@@ -892,7 +891,7 @@
     </section>
 
     <!-- Features Section - New Structure -->
-    <section class="section">
+    <section id="features" class="section">
         <div class="container">
             <div class="section-title">
                 <h2>Powerful Fleet Management Features</h2>
@@ -1000,7 +999,7 @@
     </section>
 
     <!-- Technology Section - New Layout -->
-    <section class="tech-section">
+    <section id="technology" class="tech-section">
         <div class="container">
             <div class="tech-container">
                 <div class="tech-content">
@@ -1060,7 +1059,7 @@
     </section>
 
     <!-- Methodology Section - New Design -->
-    <section class="methodology">
+    <section id="solutions" class="methodology">
         <div class="container">
             <div class="section-title">
                 <h2>Our Development Process</h2>
@@ -1100,7 +1099,7 @@
     </section>
 
     <!-- CTA Section -->
-    <section class="cta">
+    <section id="pricing" class="cta">
         <div class="container">
             <div class="cta-content">
                 <h2>Ready to Transform Your Fleet Operations?</h2>
@@ -1114,7 +1113,7 @@
     </section>
 
     <!-- Footer -->
-    <footer>
+    <footer id="resources">
         <div class="container">
             <div class="footer-content">
                 <div class="footer-column">

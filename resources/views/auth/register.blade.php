@@ -26,14 +26,20 @@
         .signup-container {
             width: 100%;
             max-width: 450px;
-            background: rgba(30, 41, 59, 0.8);
-            backdrop-filter: blur(10px);
+            background: rgba(30, 41, 59, 0.9);
+            backdrop-filter: blur(15px);
             border-radius: 20px;
             padding: 40px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.15);
             animation: fadeIn 0.8s ease-out;
             overflow: hidden;
+            transform: perspective(1000px) rotateX(0deg);
+            transition: transform 0.3s ease;
+        }
+
+        .signup-container:hover {
+            transform: perspective(1000px) rotateX(2deg);
         }
         
         .logo-container {
@@ -84,6 +90,7 @@
             margin-bottom: 10px;
             color: #f8fafc;
             position: relative;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
         }
         
         .form-title:after {
@@ -94,8 +101,9 @@
             transform: translateX(-50%);
             width: 60px;
             height: 4px;
-            background: #4361ee;
+            background: linear-gradient(90deg, #4361ee, #3a7bd5);
             border-radius: 2px;
+            box-shadow: 0 2px 5px rgba(67, 97, 238, 0.3);
         }
         
         .form-subtitle {
@@ -109,18 +117,31 @@
         }
         
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 25px;
             position: relative;
+            animation: slideIn 0.6s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
         }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+        .form-group:nth-child(4) { animation-delay: 0.4s; }
         
         .form-label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 10px;
             font-weight: 500;
             color: #f1f5f9;
-            font-size: 14px;
+            font-size: 15px;
             display: flex;
             align-items: center;
+            transition: color 0.3s ease;
+        }
+
+        .form-input:focus + .form-label {
+            color: #4361ee;
         }
         
         .form-label i {
@@ -133,13 +154,20 @@
         .form-input {
             width: 100%;
             padding: 14px 18px;
-            background: rgba(15, 23, 42, 0.5);
-            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.6);
+            border: 2px solid rgba(255, 255, 255, 0.15);
             border-radius: 12px;
             color: #f1f5f9;
             font-size: 16px;
             transition: all 0.3s ease;
             outline: none;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        .form-input:focus {
+            border-color: #4361ee;
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2), 0 2px 5px rgba(0, 0, 0, 0.1);
+            background: rgba(15, 23, 42, 0.7);
         }
         
         .form-input:focus {
@@ -169,7 +197,25 @@
         .terms {
             display: flex;
             align-items: flex-start;
-            margin: 25px 0;
+            margin: 30px 0;
+            padding: 15px;
+            background: rgba(15, 23, 42, 0.5);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .terms input {
+            margin-top: 5px;
+            margin-right: 15px;
+            accent-color: #4361ee;
+            transform: scale(1.2);
+        }
+
+        .terms label {
+            font-size: 14px;
+            color: #cbd5e1;
+            line-height: 1.5;
+            flex: 1;
         }
         
         .terms input {
@@ -197,7 +243,7 @@
         .signup-btn {
             width: 100%;
             padding: 16px;
-            background: #4361ee;
+            background: linear-gradient(135deg, #4361ee, #3a7bd5);
             color: white;
             border: none;
             border-radius: 12px;
@@ -206,9 +252,19 @@
             cursor: pointer;
             transition: all 0.3s ease;
             margin-bottom: 20px;
-            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.3);
+            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
             position: relative;
             overflow: hidden;
+            transform: perspective(1000px) rotateX(0deg);
+        }
+
+        .signup-btn:hover {
+            transform: perspective(1000px) rotateX(2deg);
+            box-shadow: 0 8px 25px rgba(67, 97, 238, 0.5);
+        }
+
+        .signup-btn:active {
+            transform: perspective(1000px) rotateX(0deg);
         }
         
         .signup-btn:hover {
@@ -225,7 +281,37 @@
             text-align: center;
             color: #94a3b8;
             font-size: 15px;
-            margin-top: 20px;
+            margin-top: 25px;
+            transition: color 0.3s ease;
+        }
+
+        .login-link a {
+            color: #4361ee;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+            padding-bottom: 2px;
+        }
+
+        .login-link a:hover {
+            color: #3a7bd5;
+            text-decoration: none;
+        }
+
+        .login-link a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: #4361ee;
+            transition: width 0.3s ease;
+        }
+
+        .login-link a:hover::after {
+            width: 100%;
         }
         
         .login-link a {
@@ -292,10 +378,10 @@
     <div class="signup-container">
         <div class="logo-container">
             <div class="logo">
-                <div class="logo-icon">
-                    <i class="fas fa-truck-moving"></i>
-                </div>
-                <div class="logo-text">FLEETSYNC</div>
+            <div class="logo-icon" style="background: linear-gradient(135deg, #4361ee, #3a7bd5); box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);">
+                <i class="fas fa-truck-moving" style="font-size: 28px;"></i>
+            </div>
+            <div class="logo-text" style="font-weight: 800; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);">FLEETSYNC</div>
             </div>
             <div class="tagline">Advanced Fleet Management Solution</div>
         </div>

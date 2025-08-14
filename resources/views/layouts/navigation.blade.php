@@ -15,6 +15,21 @@
                     <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                         {{ __('Dashboard') }}
                     </x-nav-link>
+                    <x-nav-link :href="route('VehicleManagement')" :active="request()->routeIs('VehicleManagement')">
+                        {{ __('Vehicles') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('DriverManagement')" :active="request()->routeIs('DriverManagement')">
+                        {{ __('Drivers') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('TripManagement')" :active="request()->routeIs('TripManagement')">
+                        {{ __('Trips') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('MaintenanceManagement')" :active="request()->routeIs('MaintenanceManagement')">
+                        {{ __('Maintenance') }}
+                    </x-nav-link>
+                    <x-nav-link :href="route('FuelMaintenance')" :active="request()->routeIs('FuelMaintenance')">
+                        {{ __('Fuel Records') }}
+                    </x-nav-link>
                 </div>
             </div>
 
@@ -22,7 +37,7 @@
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 <x-dropdown align="right" width="48">
                     <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-gray-500 bg-white hover:text-gray-700 focus:outline-none transition ease-in-out duration-150">
+class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md bg-red-500 hover:bg-red-600 text-white focus:outline-none transition ease-in-out duration-150"
                             <div>{{ Auth::user()->name }}</div>
 
                             <div class="ms-1">
@@ -69,6 +84,21 @@
         <div class="pt-2 pb-3 space-y-1">
             <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
                 {{ __('Dashboard') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('VehicleManagement')" :active="request()->routeIs('VehicleManagement')">
+                {{ __('Vehicles') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('DriverManagement')" :active="request()->routeIs('DriverManagement')">
+                {{ __('Drivers') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('TripManagement')" :active="request()->routeIs('TripManagement')">
+                {{ __('Trips') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('MaintenanceManagement')" :active="request()->routeIs('MaintenanceManagement')">
+                {{ __('Maintenance') }}
+            </x-responsive-nav-link>
+            <x-responsive-nav-link :href="route('FuelMaintenance')" :active="request()->routeIs('FuelMaintenance')">
+                {{ __('Fuel Records') }}
             </x-responsive-nav-link>
         </div>
 

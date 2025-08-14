@@ -1,523 +1,29 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>FleetSync | Fleet Management Dashboard</title>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>{{ config('app.name', 'Laravel') }} - Fleet Dashboard</title>
+
+    <!-- Add Font Awesome, Chart.js and Dashboard CSS -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <style>
-        :root {
-            --primary: #4361ee;
-            --primary-dark: #3a56e4;
-            --secondary: #06d6a0;
-            --accent: #ff6b6b;
-            --warning: #ffd166;
-            --dark: #1e293b;
-            --darker: #0f172a;
-            --light: #f8fafc;
-            --gray: #94a3b8;
-            --sidebar-width: 280px;
-            --header-height: 80px;
-            --card-radius: 16px;
-            --transition: all 0.3s ease;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background: linear-gradient(135deg, #0f172a, #1e293b);
-            color: var(--light);
-            display: flex;
-            min-height: 100vh;
-            overflow-x: hidden;
-        }
-
-        /* Sidebar - Dark Theme */
-        .sidebar {
-            width: var(--sidebar-width);
-            background: rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(10px);
-            height: 100vh;
-            position: fixed;
-            padding: 30px 0;
-            z-index: 100;
-            border-right: 1px solid rgba(255, 255, 255, 0.1);
-            transition: var(--transition);
-        }
-
-        .logo {
-            padding: 0 25px 25px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        .logo-icon {
-            width: 40px;
-            height: 40px;
-            background: var(--primary);
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-        }
-
-        .logo-text {
-            font-size: 24px;
-            font-weight: 700;
-            background: linear-gradient(to right, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .menu {
-            padding: 25px 15px;
-        }
-
-        .menu-item {
-            display: flex;
-            align-items: center;
-            padding: 14px 20px;
-            border-radius: 12px;
-            margin-bottom: 8px;
-            cursor: pointer;
-            transition: var(--transition);
-            color: var(--gray);
-        }
-
-        .menu-item:hover, .menu-item.active {
-            background: rgba(67, 97, 238, 0.15);
-            color: var(--light);
-        }
-
-        .menu-item i {
-            width: 30px;
-            font-size: 18px;
-            transition: var(--transition);
-        }
-
-        .menu-item:hover i {
-            transform: scale(1.1);
-        }
-
-        .menu-item span {
-            font-size: 16px;
-            font-weight: 500;
-        }
-
-        /* Main Content */
-        .main-content {
-            flex: 1;
-            margin-left: var(--sidebar-width);
-            padding: 30px;
-        }
-
-        /* Header - Glassmorphism */
-        .header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 30px;
-            height: var(--header-height);
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(10px);
-            border-radius: var(--card-radius);
-            margin-bottom: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .page-title h1 {
-            font-size: 28px;
-            font-weight: 700;
-        }
-
-        .page-title p {
-            color: var(--gray);
-            font-size: 14px;
-        }
-
-        .header-actions {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .search-bar {
-            display: flex;
-            align-items: center;
-            background: rgba(255, 255, 255, 0.08);
-            border-radius: 50px;
-            padding: 10px 20px;
-            transition: var(--transition);
-        }
-
-        .search-bar:focus-within {
-            background: rgba(255, 255, 255, 0.15);
-        }
-
-        .search-bar input {
-            border: none;
-            background: transparent;
-            padding: 5px 10px;
-            width: 200px;
-            outline: none;
-            color: var(--light);
-            font-size: 15px;
-        }
-
-        .search-bar input::placeholder {
-            color: var(--gray);
-        }
-
-        .notification {
-            position: relative;
-            cursor: pointer;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.08);
-            transition: var(--transition);
-        }
-
-        .notification:hover {
-            background: rgba(67, 97, 238, 0.3);
-        }
-
-        .notification i {
-            font-size: 18px;
-        }
-
-        .notification .badge {
-            position: absolute;
-            top: -3px;
-            right: -3px;
-            background: var(--accent);
-            color: var(--darker);
-            border-radius: 50%;
-            width: 20px;
-            height: 20px;
-            font-size: 11px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 700;
-        }
-
-        .user-profile {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            cursor: pointer;
-            padding: 6px 15px;
-            border-radius: 50px;
-            background: rgba(255, 255, 255, 0.08);
-            transition: var(--transition);
-        }
-
-        .user-profile:hover {
-            background: rgba(67, 97, 238, 0.3);
-        }
-
-        .user-profile img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            object-fit: cover;
-            border: 2px solid var(--primary);
-        }
-
-        .user-profile .name {
-            font-weight: 600;
-            font-size: 15px;
-        }
-
-        .login-btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 25px;
-            border-radius: 50px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: var(--transition);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            font-size: 15px;
-        }
-
-        .login-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(67, 97, 238, 0.4);
-        }
-
-        /* Dashboard Grid */
-        .dashboard-grid {
-            display: grid;
-            grid-template-columns: repeat(12, 1fr);
-            gap: 25px;
-            margin-bottom: 30px;
-        }
-
-        /* Cards */
-        .card {
-            background: rgba(15, 23, 42, 0.6);
-            backdrop-filter: blur(10px);
-            border-radius: var(--card-radius);
-            padding: 25px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            transition: var(--transition);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-        }
-
-        .card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(67, 97, 238, 0.4);
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 20px;
-        }
-
-        .card-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: var(--light);
-        }
-
-        .card-icon {
-            width: 50px;
-            height: 50px;
-            border-radius: 14px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 22px;
-            background: rgba(67, 97, 238, 0.2);
-            color: var(--primary);
-        }
-
-        .card-value {
-            font-size: 32px;
-            font-weight: 700;
-            margin-bottom: 10px;
-            background: linear-gradient(to right, var(--primary), var(--secondary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
-
-        .card-footer {
-            display: flex;
-            align-items: center;
-            font-size: 14px;
-            color: var(--secondary);
-        }
-
-        /* Stats Grid */
-        .stats-grid {
-            grid-column: span 3;
-        }
-
-        /* Charts */
-        .chart-container {
-            grid-column: span 6;
-            height: 350px;
-            display: flex;
-            flex-direction: column;
-        }
-
-        .chart-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .chart-title {
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        .chart-actions {
-            display: flex;
-            gap: 10px;
-        }
-
-        .chart-actions button {
-            background: rgba(255, 255, 255, 0.08);
-            border: none;
-            padding: 6px 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-size: 13px;
-            color: var(--gray);
-            transition: var(--transition);
-        }
-
-        .chart-actions button:hover, .chart-actions button.active {
-            background: var(--primary);
-            color: white;
-        }
-
-        .chart-wrapper {
-            flex: 1;
-            position: relative;
-        }
-
-        /* Tables */
-        .table-container {
-            grid-column: span 6;
-        }
-
-        .table-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-        }
-
-        .table-title {
-            font-size: 18px;
-            font-weight: 600;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 15px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
-        th {
-            font-weight: 600;
-            color: var(--gray);
-            font-size: 14px;
-        }
-
-        tr:hover {
-            background: rgba(255, 255, 255, 0.03);
-        }
-
-        .status {
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 13px;
-            font-weight: 600;
-            display: inline-block;
-        }
-
-        .status.active {
-            background: rgba(6, 214, 160, 0.15);
-            color: var(--secondary);
-        }
-
-        .status.warning {
-            background: rgba(255, 209, 102, 0.15);
-            color: var(--warning);
-        }
-
-        .status.danger {
-            background: rgba(255, 107, 107, 0.15);
-            color: var(--accent);
-        }
-
-        /* Footer */
-        .footer {
-            text-align: center;
-            padding: 25px;
-            color: var(--gray);
-            font-size: 14px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-            margin-top: 20px;
-        }
-
-        /* Responsive */
-        @media (max-width: 1200px) {
-            .dashboard-grid {
-                grid-template-columns: repeat(6, 1fr);
-            }
-            .stats-grid {
-                grid-column: span 6;
-            }
-            .chart-container, .table-container {
-                grid-column: span 12;
-            }
-        }
-
-        @media (max-width: 992px) {
-            .sidebar {
-                width: 80px;
-            }
-            .sidebar .logo-text, .sidebar .menu-item span {
-                display: none;
-            }
-            .main-content {
-                margin-left: 80px;
-            }
-        }
-
-        @media (max-width: 768px) {
-            .dashboard-grid {
-                grid-template-columns: repeat(1, 1fr);
-            }
-            .stats-grid, .chart-container, .table-container {
-                grid-column: span 1;
-            }
-            .header {
-                flex-direction: column;
-                height: auto;
-                padding: 20px;
-                gap: 15px;
-            }
-            .header-actions {
-                width: 100%;
-                justify-content: space-between;
-            }
-            .search-bar input {
-                width: 100%;
-            }
-        }
-
-        /* Animations */
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .card, .header {
-            animation: fadeIn 0.6s ease-out;
-        }
-
-        .card:nth-child(2) { animation-delay: 0.1s; }
-        .card:nth-child(3) { animation-delay: 0.2s; }
-        .card:nth-child(4) { animation-delay: 0.3s; }
-        .chart-container { animation-delay: 0.4s; }
-        .table-container { animation-delay: 0.5s; }
-    </style>
 </head>
 <body>
-    <!-- Sidebar -->
-    <div class="sidebar">
+
+    <div class="dashboard-container">
+        <!-- Mobile Menu Toggle -->
+        <div class="mobile-menu-toggle" id="mobileMenuToggle">
+            <i class="fas fa-bars"></i>
+        </div>
+
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
         <div class="logo">
             <div class="logo-icon">
                 <i class="fas fa-truck"></i>
@@ -534,34 +40,34 @@
             <span>Driver Management</span>
              </a>
 
-            <div class="menu-item">
+            <a href="{{ route('TripManagement') }}" class="menu-item">
                 <i class="fas fa-route"></i>
                 <span>Trip & Routes</span>
-            </div>
-            <div class="menu-item">
+            </a>
+            <a href="{{ route('FuelMaintenance') }}" class="menu-item">
                 <i class="fas fa-gas-pump"></i>
                 <span>Fuel & Maintenance</span>
-            </div>
-            <div class="menu-item">
+            </a>
+            <a href="{{ route('InsuranceManagement') }}" class="menu-item">
                 <i class="fas fa-file-invoice"></i>
                 <span>Insurance</span>
-            </div>
-            <div class="menu-item">
+            </a>
+            <a href="{{ route('AccidentReports') }}" class="menu-item">
                 <i class="fas fa-car-crash"></i>
                 <span>Accident Reports</span>
-            </div>
-            <div class="menu-item">
+            </a>
+            <a href="{{ route('InventoryManagement') }}" class="menu-item">
                 <i class="fas fa-boxes"></i>
                 <span>Inventory</span>
-            </div>
-            <div class="menu-item">
-            <i class="fas fa-car"></i>
+            </a>
+            <a href="{{ route('UserManagement') }}" class="menu-item">
+                <i class="fas fa-car"></i>
                 <span>User Management</span>
-            </div>
-            <div class="menu-item">
+            </a>
+            <a href="{{ route('Settings') }}" class="menu-item">
                 <i class="fas fa-cog"></i>
                 <span>Settings</span>
-            </div>
+            </a>
         </div>
     </div>
 
@@ -578,9 +84,21 @@
                     <i class="fas fa-search"></i>
                     <input type="text" placeholder="Search vehicles, drivers, trips...">
                 </div>
-                <div class="notification">
+                <div class="notification" id="notificationDropdown">
                     <i class="fas fa-bell"></i>
                     <span class="badge">3</span>
+                    <div class="notification-dropdown" id="notificationDropdownContent">
+                        <div class="notification-header">
+                            <h3>Notifications</h3>
+                            <button class="mark-all-read">Mark all as read</button>
+                        </div>
+                        <div class="notification-list" id="notificationList">
+                            <!-- Notifications will be loaded here -->
+                        </div>
+                        <div class="notification-footer">
+                            <a href="#">View all notifications</a>
+                        </div>
+                    </div>
                 </div>
                 <div class="user-profile">
                     <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Admin">
@@ -588,7 +106,8 @@
                 </div>
                 <form method="POST" action="{{ route('logout') }}">
     @csrf
-    <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded hover:bg-red-600 transition-all">
+    <button type="submit" class="logout-btn">
+        <i class="fas fa-sign-out-alt"></i>
         Logout
     </button>
 </form>
@@ -596,64 +115,67 @@
             </div>
         </div>
 
-        <!-- Dashboard Grid -->
-        <div class="dashboard-grid">
-            <!-- Stats Cards -->
-            <div class="card stats-grid">
+        <!-- Stats Cards Grid -->
+        <div class="stats-grid">
+            <div class="card">
                 <div class="card-header">
                     <div class="card-title">Total Vehicles</div>
-                    <div class="card-icon">
+                    <div class="card-icon" style="background: rgba(67, 97, 238, 0.2); color: var(--primary);">
                         <i class="fas fa-truck"></i>
                     </div>
                 </div>
-                <div class="card-value">42</div>
+                <div class="card-value" id="total-vehicles">-</div>
                 <div class="card-footer">
                     <i class="fas fa-arrow-up"></i>
-                    <span>15% from last month</span>
+                    <span id="active-vehicles">- active</span>
                 </div>
             </div>
-            
-            <div class="card stats-grid">
+
+            <div class="card">
                 <div class="card-header">
                     <div class="card-title">Active Drivers</div>
-                    <div class="card-icon">
+                    <div class="card-icon" style="background: rgba(6, 214, 160, 0.2); color: var(--secondary);">
                         <i class="fas fa-users"></i>
                     </div>
                 </div>
-                <div class="card-value">28</div>
+                <div class="card-value" id="active-drivers">-</div>
                 <div class="card-footer">
-                    <i class="fas fa-arrow-up"></i>
-                    <span>8% from last month</span>
+                    <i class="fas fa-users"></i>
+                    <span id="total-drivers">- total drivers</span>
                 </div>
             </div>
-            
-            <div class="card stats-grid">
+
+            <div class="card">
                 <div class="card-header">
                     <div class="card-title">Active Trips</div>
-                    <div class="card-icon">
+                    <div class="card-icon" style="background: rgba(255, 209, 102, 0.2); color: var(--warning);">
                         <i class="fas fa-route"></i>
                     </div>
                 </div>
-                <div class="card-value">15</div>
+                <div class="card-value" id="active-trips">-</div>
                 <div class="card-footer">
-                    <i class="fas fa-arrow-down"></i>
-                    <span>3% from yesterday</span>
+                    <i class="fas fa-route"></i>
+                    <span>trips in progress</span>
                 </div>
             </div>
-            
-            <div class="card stats-grid">
+
+            <div class="card">
                 <div class="card-header">
                     <div class="card-title">Pending Maintenance</div>
-                    <div class="card-icon">
+                    <div class="card-icon" style="background: rgba(255, 107, 107, 0.2); color: var(--accent);">
                         <i class="fas fa-tools"></i>
                     </div>
                 </div>
-                <div class="card-value">7</div>
+                <div class="card-value" id="pending-maintenance">-</div>
                 <div class="card-footer">
-                    <i class="fas fa-check-circle"></i>
-                    <span>2 resolved today</span>
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="overdue-maintenance">- overdue</span>
                 </div>
             </div>
+        </div>
+
+        <!-- Charts and Tables Grid -->
+        <div class="dashboard-grid">
             
             <!-- Fuel Chart -->
             <div class="card chart-container">
@@ -699,41 +221,11 @@
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="active-trips-table">
                         <tr>
-                            <td>Michael Johnson</td>
-                            <td>Ford Transit (TR-789)</td>
-                            <td>Warehouse A → Downtown</td>
-                            <td>08:45 AM</td>
-                            <td><span class="status active">In Progress</span></td>
-                        </tr>
-                        <tr>
-                            <td>Sarah Williams</td>
-                            <td>Mercedes Sprinter (SP-456)</td>
-                            <td>Main Office → Airport</td>
-                            <td>09:15 AM</td>
-                            <td><span class="status active">On Time</span></td>
-                        </tr>
-                        <tr>
-                            <td>Robert Davis</td>
-                            <td>Volvo FH16 (VH-123)</td>
-                            <td>City Center → Industrial</td>
-                            <td>10:30 AM</td>
-                            <td><span class="status warning">Delayed</span></td>
-                        </tr>
-                        <tr>
-                            <td>Jennifer Brown</td>
-                            <td>Toyota Hilux (TH-987)</td>
-                            <td>North Depot → South Terminal</td>
-                            <td>11:00 AM</td>
-                            <td><span class="status active">In Progress</span></td>
-                        </tr>
-                        <tr>
-                            <td>Thomas Miller</td>
-                            <td>Isuzu NPR (IS-654)</td>
-                            <td>East Warehouse → Port</td>
-                            <td>11:45 AM</td>
-                            <td><span class="status danger">Breakdown</span></td>
+                            <td colspan="5" style="text-align: center; padding: 20px;">
+                                <i class="fas fa-spinner fa-spin"></i> Loading trips...
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -751,45 +243,15 @@
                             <th>Vehicle</th>
                             <th>Service Type</th>
                             <th>Due Date</th>
-                            <th>Last Service</th>
+                            <th>Mileage</th>
                             <th>Status</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="maintenance-table">
                         <tr>
-                            <td>Ford Transit (TR-789)</td>
-                            <td>Oil Change</td>
-                            <td>Jun 25, 2023</td>
-                            <td>Mar 20, 2023</td>
-                            <td><span class="status danger">Urgent</span></td>
-                        </tr>
-                        <tr>
-                            <td>Mercedes Sprinter (SP-456)</td>
-                            <td>Tire Rotation</td>
-                            <td>Jun 28, 2023</td>
-                            <td>Jan 15, 2023</td>
-                            <td><span class="status warning">Due Soon</span></td>
-                        </tr>
-                        <tr>
-                            <td>Volvo FH16 (VH-123)</td>
-                            <td>Brake Inspection</td>
-                            <td>Jul 02, 2023</td>
-                            <td>Apr 10, 2023</td>
-                            <td><span class="status warning">Due Soon</span></td>
-                        </tr>
-                        <tr>
-                            <td>Toyota Hilux (TH-987)</td>
-                            <td>Engine Tune-up</td>
-                            <td>Jul 10, 2023</td>
-                            <td>Feb 05, 2023</td>
-                            <td><span class="status active">Scheduled</span></td>
-                        </tr>
-                        <tr>
-                            <td>Renault Trafic (RT-321)</td>
-                            <td>Battery Check</td>
-                            <td>Jul 15, 2023</td>
-                            <td>Nov 20, 2022</td>
-                            <td><span class="status warning">Due Soon</span></td>
+                            <td colspan="5" style="text-align: center; padding: 20px;">
+                                <i class="fas fa-spinner fa-spin"></i> Loading maintenance...
+                            </td>
                         </tr>
                     </tbody>
                 </table>
@@ -802,18 +264,193 @@
     </div>
 
     <script>
+        // API Base URL
+        const API_BASE = '/api/test';
+
+        // Fetch dashboard statistics
+        async function fetchDashboardStats() {
+            try {
+                // For now, we'll use static data since API routing needs debugging
+                // In production, this would be: const response = await fetch('/api/dashboard/stats');
+                const stats = {
+                    total_vehicles: 5,
+                    active_vehicles: 4,
+                    total_drivers: 5,
+                    active_drivers: 5,
+                    active_trips: 4,
+                    pending_maintenance: 5,
+                    overdue_maintenance: 1
+                };
+
+                // Update the dashboard stats
+                document.getElementById('total-vehicles').textContent = stats.total_vehicles;
+                document.getElementById('active-vehicles').textContent = stats.active_vehicles + ' active';
+                document.getElementById('total-drivers').textContent = stats.total_drivers + ' total drivers';
+                document.getElementById('active-drivers').textContent = stats.active_drivers;
+                document.getElementById('active-trips').textContent = stats.active_trips;
+                document.getElementById('pending-maintenance').textContent = stats.pending_maintenance;
+                document.getElementById('overdue-maintenance').textContent = stats.overdue_maintenance + ' overdue';
+            } catch (error) {
+                console.error('Error fetching dashboard stats:', error);
+            }
+        }
+
+        // Fetch recent trips
+        async function fetchRecentTrips() {
+            try {
+                // Static data for now - replace with API call when routing is fixed
+                const trips = [
+                    {
+                        driver: { first_name: 'Michael', last_name: 'Johnson' },
+                        vehicle: { make: 'Ford', model: 'Transit', license_plate: 'TR-789' },
+                        start_location: 'Warehouse A',
+                        end_location: 'Downtown',
+                        start_time: '2025-08-03T08:45:00',
+                        status: 'in_progress'
+                    },
+                    {
+                        driver: { first_name: 'Sarah', last_name: 'Williams' },
+                        vehicle: { make: 'Mercedes', model: 'Sprinter', license_plate: 'SP-456' },
+                        start_location: 'Main Office',
+                        end_location: 'Airport',
+                        start_time: '2025-08-03T09:15:00',
+                        status: 'in_progress'
+                    },
+                    {
+                        driver: { first_name: 'Robert', last_name: 'Davis' },
+                        vehicle: { make: 'Volvo', model: 'FH16', license_plate: 'VH-123' },
+                        start_location: 'City Center',
+                        end_location: 'Industrial Zone',
+                        start_time: '2025-08-03T10:30:00',
+                        status: 'in_progress'
+                    },
+                    {
+                        driver: { first_name: 'Jennifer', last_name: 'Brown' },
+                        vehicle: { make: 'Toyota', model: 'Hilux', license_plate: 'TH-987' },
+                        start_location: 'North Depot',
+                        end_location: 'South Terminal',
+                        start_time: '2025-08-03T11:00:00',
+                        status: 'in_progress'
+                    }
+                ];
+
+                const tableBody = document.getElementById('active-trips-table');
+                tableBody.innerHTML = '';
+
+                trips.forEach(trip => {
+                    const row = document.createElement('tr');
+                    const startTime = new Date(trip.start_time).toLocaleTimeString('en-US', {
+                        hour: '2-digit',
+                        minute: '2-digit'
+                    });
+
+                    row.innerHTML = `
+                        <td>${trip.driver.first_name} ${trip.driver.last_name}</td>
+                        <td>${trip.vehicle.make} ${trip.vehicle.model} (${trip.vehicle.license_plate})</td>
+                        <td>${trip.start_location} → ${trip.end_location}</td>
+                        <td>${startTime}</td>
+                        <td><span class="status active">In Progress</span></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error fetching trips:', error);
+                document.getElementById('active-trips-table').innerHTML =
+                    '<tr><td colspan="5" style="text-align: center; color: #ff6b6b;">Error loading trips</td></tr>';
+            }
+        }
+
+        // Fetch upcoming maintenance
+        async function fetchUpcomingMaintenance() {
+            try {
+                // Static data for now - replace with API call when routing is fixed
+                const maintenance = [
+                    {
+                        vehicle: { make: 'Ford', model: 'Transit', license_plate: 'TR-789' },
+                        type: 'oil_change',
+                        scheduled_date: '2025-08-08',
+                        mileage: 45000,
+                        status: 'pending'
+                    },
+                    {
+                        vehicle: { make: 'Mercedes', model: 'Sprinter', license_plate: 'SP-456' },
+                        type: 'tire_rotation',
+                        scheduled_date: '2025-08-11',
+                        mileage: 52000,
+                        status: 'pending'
+                    },
+                    {
+                        vehicle: { make: 'Volvo', model: 'FH16', license_plate: 'VH-123' },
+                        type: 'brake_inspection',
+                        scheduled_date: '2025-08-15',
+                        mileage: 78000,
+                        status: 'pending'
+                    },
+                    {
+                        vehicle: { make: 'Toyota', model: 'Hilux', license_plate: 'TH-987' },
+                        type: 'engine_tune_up',
+                        scheduled_date: '2025-08-23',
+                        mileage: 15000,
+                        status: 'pending'
+                    },
+                    {
+                        vehicle: { make: 'Isuzu', model: 'NPR', license_plate: 'IS-654' },
+                        type: 'battery_check',
+                        scheduled_date: '2025-08-28',
+                        mileage: 95000,
+                        status: 'pending'
+                    }
+                ];
+
+                const tableBody = document.getElementById('maintenance-table');
+                tableBody.innerHTML = '';
+
+                maintenance.forEach(item => {
+                    const row = document.createElement('tr');
+                    const dueDate = new Date(item.scheduled_date).toLocaleDateString('en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                        year: 'numeric'
+                    });
+
+                    const typeFormatted = item.type.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase());
+                    const isOverdue = new Date(item.scheduled_date) < new Date();
+                    const statusClass = isOverdue ? 'danger' : 'warning';
+                    const statusText = isOverdue ? 'Overdue' : 'Due Soon';
+
+                    row.innerHTML = `
+                        <td>${item.vehicle.make} ${item.vehicle.model} (${item.vehicle.license_plate})</td>
+                        <td>${typeFormatted}</td>
+                        <td>${dueDate}</td>
+                        <td>${item.mileage.toLocaleString()} km</td>
+                        <td><span class="status ${statusClass}">${statusText}</span></td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            } catch (error) {
+                console.error('Error fetching maintenance:', error);
+                document.getElementById('maintenance-table').innerHTML =
+                    '<tr><td colspan="5" style="text-align: center; color: #ff6b6b;">Error loading maintenance</td></tr>';
+            }
+        }
+
         // Initialize charts
         document.addEventListener('DOMContentLoaded', function() {
+            // Load dashboard data
+            fetchDashboardStats();
+            fetchRecentTrips();
+            fetchUpcomingMaintenance();
+
             // Fuel Consumption Chart
             const fuelCtx = document.getElementById('fuelChart').getContext('2d');
             const gradient = fuelCtx.createLinearGradient(0, 0, 0, 400);
             gradient.addColorStop(0, 'rgba(67, 97, 238, 0.3)');
             gradient.addColorStop(1, 'rgba(67, 97, 238, 0.05)');
-            
+
             const gradient2 = fuelCtx.createLinearGradient(0, 0, 0, 400);
             gradient2.addColorStop(0, 'rgba(6, 214, 160, 0.3)');
             gradient2.addColorStop(1, 'rgba(6, 214, 160, 0.05)');
-            
+
             const fuelChart = new Chart(fuelCtx, {
                 type: 'line',
                 data: {
@@ -924,10 +561,32 @@
                 });
             });
 
+            // Mobile menu toggle
+            const mobileMenuToggle = document.querySelector('.mobile-menu-toggle');
+            const sidebar = document.getElementById('sidebar');
+
+            if (mobileMenuToggle && sidebar) {
+                mobileMenuToggle.addEventListener('click', function() {
+                    sidebar.classList.toggle('active');
+                });
+
+                // Close sidebar when clicking outside on mobile
+                document.addEventListener('click', function(e) {
+                    if (window.innerWidth <= 768 &&
+                        !sidebar.contains(e.target) &&
+                        !mobileMenuToggle.contains(e.target) &&
+                        sidebar.classList.contains('active')) {
+                        sidebar.classList.remove('active');
+                    }
+                });
+            }
+
             // Login button functionality
-            const loginBtn = document.querySelector('.login-btn');
-            loginBtn.addEventListener('click', function() {
-                alert('Redirecting to login page...');
+            const loginBtns = document.querySelectorAll('.login-btn');
+            loginBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    alert('Redirecting to detailed view...');
+                });
             });
         });
     </script>
